@@ -1,6 +1,6 @@
 # GrooveS3 — Design UI/UX Completo
 
-Sessione di design: 2026-06-30, aggiornato 2026-07-02. Nessun codice scritto — design puro, da implementare in Phase 4.
+Sessione di design: 2026-06-30, aggiornato 2026-07-02 (batch 14), 2026-07-02 (batch 15 — ARP CUSTOM). Nessun codice scritto — design puro, da implementare in Phase 4.
 
 Questo documento è la spec di riferimento per l'implementazione delle schermate, della navigazione e dei controlli. Non aggiungere funzionalità non previste qui senza prima aggiornare questo documento.
 
@@ -240,21 +240,35 @@ Step attivi nel sequencer = quando l'arpeggiatore viene triggerato. Step ON = ar
 |---|---|
 | ENC1 rotate | ARP rate (1/4, 1/8, 1/16, 1/32) |
 | ENC1 click | Reset al default |
-| ENC2 rotate | Cicla pattern ARP: UP / DOWN / UP-DOWN / RANDOM / CHORD |
+| ENC2 rotate | Cicla pattern ARP: UP / DOWN / UP-DOWN / RANDOM / CHORD / CUSTOM |
 | ENC2 click | Preview: suona il pattern arpeggio corrente |
-| SHIFT + ENC2 click | QUANTIZE on/off |
+| SHIFT + ENC2 click | QUANTIZE on/off (si applica anche durante la cattura CUSTOM) |
+| FB2 (REC) | Avvia/ferma la cattura CUSTOM (vedi sotto) |
 | POT1 | VELOCITY DEFAULT |
 | POT2 | GATE LENGTH ARP |
 | POT3 | Ottave (1–4) |
 | POT4 | — |
 
-**ARP nota sorgente:** le note della scala impostata in NOTE/MONO (root + scala + ottave da NOTE/ARP).
+**ARP nota sorgente:** le note della scala impostata in NOTE/MONO (root + scala + ottave da NOTE/ARP) per i pattern algoritmici (UP/DOWN/UP-DOWN/RANDOM/CHORD). Per CUSTOM le note sorgente sono quelle registrate dall'utente (vedi sotto).
 
 **ARP vs GATE LENGTH:** NOTE/ARP GATE ha priorità su PATTERN GATE LENGTH quando ARP è attivo. OLED mostra `[ARP]` accanto a GATE LENGTH.
 
 **Scala di default:** C Major.
 
 > **Nota naming:** il pattern ARP chiamato "CHORD" (tutte le note insieme) è distinto dalla sub-schermata NOTE/CHORD. Il contesto (si è in ARP) disambigua sempre.
+
+#### CUSTOM — cattura arpeggio stile OP-1
+
+Il pattern CUSTOM sostituisce la generazione algoritmica (UP/DOWN/…) con una sequenza di note registrata dall'utente suonandole dal vivo, in ordine libero, stile OP-1.
+
+**Cattura (FB2 = REC in NOTE/ARP):**
+1. Primo `FB2` → entra in modalità cattura. OLED mostra `REC ● CUSTOM [0]`.
+2. I 16 step button diventano tastiera cromatica a un'ottava fissa (quella impostata in NOTE/MONO) — stesso mapping di `[KEYS]`, ma scoped solo alla cattura: in NOTE/ARP i step button non hanno altrimenti alcuna funzione, quindi nessun conflitto con la regola generale "`[KEYS]` valido solo in OVERVIEW/PLAY".
+3. Ogni nota premuta: preview audio immediato + append al buffer + il contatore sull'OLED incrementa di 1. Se QUANTIZE è attivo, la nota viene snappata alla scala corrente prima di essere salvata.
+4. Buffer massimo **32 note**. Oltre il limite, le note ulteriori vengono ignorate e il contatore resta fermo a 32.
+5. Secondo `FB2` → ferma la cattura e salva la sequenza come pattern CUSTOM della traccia. Se non è stata suonata nessuna nota (contatore a 0), la cattura viene annullata senza modificare l'eventuale CUSTOM precedente.
+
+**Dopo la cattura:** il pattern CUSTOM si controlla esattamente come gli altri pattern ARP — ENC1 = rate, POT2 = gate, POT3 = ottave (ripete la sequenza registrata trasposta per ogni ottava aggiuntiva, come per i pattern algoritmici), QUANTIZE invariato. Non esiste un editor nota-per-nota: per correggere o cambiare le note occorre ri-registrare (`FB2` di nuovo in NOTE/ARP), che sovrascrive interamente la sequenza precedente.
 
 ---
 
@@ -387,7 +401,7 @@ NOTE mode disabilitato per tracce DRUM. SAMPLE editor pagina 2 (LOOP) disponibil
 
 ---
 
-## Problemi Risolti — Log completo (80 problemi)
+## Problemi Risolti — Log completo (81 problemi)
 
 ### Batch 1 — Prima ricognizione
 1. ENC2 click conflict (REC vs bypass) → ENC2 click = REC sempre; SHIFT+ENC2 = bypass in FX
@@ -504,6 +518,11 @@ NOTE mode disabilitato per tracce DRUM. SAMPLE editor pagina 2 (LOOP) disponibil
     - MIXER: cicla parametro bersaglio di ENC2 rotate (risolve anche l'ambiguità mai chiarita di batch 4 #27 su "quale parametro selezionato")
 
 **Risultato architetturale:** `ENC1`/`ENC2` (click e SHIFT+click) sono ora **sempre e solo azioni contestuali alla schermata mostrata sull'OLED**; le uniche azioni globali sono su **FB1** (PLAY/STOP, SHIFT=OVERVIEW) e **FB2** (REC, SHIFT=SEQ/KEYS toggle). FB3–FB8 restano la navigazione diretta tra modalità.
+
+---
+
+### Batch 15 — ARP CUSTOM: arpeggio registrato stile OP-1
+81. NOTE/ARP aveva solo pattern algoritmici (UP/DOWN/UP-DOWN/RANDOM/CHORD), nessun modo per registrare una sequenza di note propria come su OP-1 → aggiunto sesto pattern **CUSTOM**: `FB2` (REC) in NOTE/ARP arma/ferma una cattura in cui i 16 step button (altrimenti liberi in questa schermata) diventano tastiera cromatica a ottava fissa; ogni nota suonata incrementa un contatore sull'OLED e viene appesa a un buffer (max 32 note); secondo `FB2` salva la sequenza, che poi si controlla con gli stessi ENC1/POT2/POT3/QUANTIZE degli altri pattern — nessun editor nota-per-nota, si ri-registra per cambiare il contenuto.
 
 ---
 
