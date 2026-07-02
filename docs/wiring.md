@@ -259,8 +259,8 @@ HC165 #3 pin  7 (QH')     → non collegato
 
 | Button | HC165 #3 | Pin ingresso | Funzione |
 |--------|----------|--------------|----------|
-| FB1    | #3       | A (11)       | PLAY/STOP |
-| FB2    | #3       | B (12)       | REC |
+| FB1    | #3       | A (11)       | PLAY/STOP (SHIFT+FB1 = OVERVIEW) |
+| FB2    | #3       | B (12)       | REC (SHIFT+FB2 = toggle SEQ/KEYS) |
 | FB3    | #3       | C (13)       | MODE: OVERVIEW |
 | FB4    | #3       | D (14)       | MODE: PATTERN |
 | FB5    | #3       | E (3)        | MODE: SOUND |
@@ -404,11 +404,11 @@ I potenziometri (pot) hanno tre terminali: due fissi (CW e CCW) e uno centrale c
 | Pot | GPIO | Funzione (OVERVIEW) |
 |-----|------|---------------------|
 | 1   |  1   | BPM (tempo)         |
-| 2   |  2   | Volume master       |
-| 3   |  3   | Parametro           |
-| 4   |  4   | Parametro           |
+| 2   |  2   | Disabilitato (read-only in OVERVIEW) |
+| 3   |  3   | Disabilitato (read-only in OVERVIEW) |
+| 4   |  4   | Disabilitato (read-only in OVERVIEW) |
 
-Funzioni contestuali per modalità — vedi UI/UX design doc per la mappatura completa.
+Funzioni contestuali per modalità — vedi [ui-ux-design.md](ui-ux-design.md) per la mappatura completa. Il volume master non ha ancora un potenziometro assegnato in modo definitivo (vedi nota "da definire in impl." nella schermata MIXER del design doc).
 
 > Il **condensatore da 100 nF** tra Wiper e GND filtra il rumore elettrico dell'ADC. Non è strettamente obbligatorio ma riduce molto il jitter nella lettura.
 
